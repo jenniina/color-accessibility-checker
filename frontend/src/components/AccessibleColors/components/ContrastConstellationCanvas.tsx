@@ -79,6 +79,7 @@ const DEFAULT_BACKGROUND_HUE = 214
 const DEFAULT_BACKGROUND_SATURATION = 0
 const DEFAULT_BACKGROUND_LIGHTNESS_DARK = 22
 const DEFAULT_BACKGROUND_LIGHTNESS_LIGHT = 92
+const DEFAULT_NODE_POSITIONS: Record<number, Position> = {}
 
 function clamp(value: number, min: number, max: number) {
   return Math.min(max, Math.max(min, value))
@@ -137,56 +138,67 @@ function parseBlockToHex(block: ColorBlock) {
   return rgbToHex(rgb.r, rgb.g, rgb.b)
 }
 
-function getInitialPosition(
-  index: number,
-  total: number,
-  width: number,
-  height: number,
-  diameter: number,
-  showNames: boolean,
-  luminance: number
-) {
-  const radius = diameter / 2
-  const labelAllowance = showNames ? 38 : 16
-  const leftPadding = radius + 28
-  const rightPadding = width - radius - 28
-  const topPadding = radius + 28
-  const bottomPadding = height - radius - labelAllowance - 28
-  const angle = (Math.PI * 2 * index) / Math.max(total, 1) - Math.PI / 2
-  const orbit = 0.34 + luminance * 0.22
-  const x = width / 2 + Math.cos(angle) * width * orbit
-  const y =
-    height / 2 +
-    Math.sin(angle * 1.35) * height * 0.24 +
-    Math.cos(angle * 0.5) * height * 0.08
-
-  return {
-    x: clamp(x, leftPadding, rightPadding),
-    y: clamp(y, topPadding, bottomPadding),
-  }
-}
-
 function getRandomPosition(
   width: number,
   height: number,
   diameter: number,
-  showNames: boolean
+  showNames: boolean,
+  occupied: Position[]
 ) {
   const radius = diameter / 2
   const labelAllowance = showNames ? 38 : 16
+  const minX = radius + 28
+  const maxX = width - radius - 28
+  const minY = radius + 28
+  const maxY = height - radius - labelAllowance - 28
+  const minDistance = diameter + 16
+  let bestPosition: Position = { x: (minX + maxX) / 2, y: (minY + maxY) / 2 }
+  let bestDistance = -1
 
-  return {
-    x: clamp(
-      getRandomBetween(radius + 28, width - radius - 28),
-      radius + 28,
-      width - radius - 28
-    ),
-    y: clamp(
-      getRandomBetween(radius + 28, height - radius - labelAllowance - 28),
-      radius + 28,
-      height - radius - labelAllowance - 28
-    ),
+  const distanceToNearest = (position: Position) =>
+    occupied.length === 0
+      ? Number.POSITIVE_INFINITY
+      : Math.min(
+          ...occupied.map((other) =>
+            Math.hypot(position.x - other.x, position.y - other.y)
+          )
+        )
+
+  for (let attempt = 0; attempt < 80; attempt++) {
+    const position = {
+      x: getRandomBetween(minX, maxX),
+      y: getRandomBetween(minY, maxY),
+    }
+    const nearestDistance = distanceToNearest(position)
+
+    if (nearestDistance >= minDistance) {
+      return position
+    }
+
+    if (nearestDistance > bestDistance) {
+      bestPosition = position
+      bestDistance = nearestDistance
+    }
   }
+
+  const step = Math.max(24, Math.round(minDistance / 2))
+  for (let y = minY; y <= maxY; y += step) {
+    for (let x = minX; x <= maxX; x += step) {
+      const position = { x, y }
+      const nearestDistance = distanceToNearest(position)
+
+      if (nearestDistance >= minDistance) {
+        return position
+      }
+
+      if (nearestDistance > bestDistance) {
+        bestPosition = position
+        bestDistance = nearestDistance
+      }
+    }
+  }
+
+  return bestPosition
 }
 
 function getParallelLineCoordinates(
@@ -302,9 +314,9 @@ export default function ContrastConstellationCanvas({
   )
   const badgePreviewTimeoutRef = useRef<number | null>(null)
   const [previewBadges, setPreviewBadges] = useState(false)
-  const [nodePositions, setNodePositions] = useState<Record<number, Position>>(
-    {}
-  )
+  const [nodePositions, setNodePositions] = useLocalStorage<
+    Record<number, Position>
+  >('Jenniina-constellation-node-positions', DEFAULT_NODE_POSITIONS)
   const [backgroundHex, setBackgroundHex] = useState('#204d8a')
 
   const colorFormatOptions = useMemo<SelectOption[]>(
@@ -396,18 +408,23 @@ export default function ContrastConstellationCanvas({
     setNodePositions((current) => {
       const nextPositions: Record<number, Position> = {}
 
-      colors.forEach((color, index) => {
+      colors.forEach((color) => {
         const existing = current[color.id]
         if (existing) {
           nextPositions[color.id] = clampNodePosition(existing.x, existing.y)
+        }
+      })
+
+      colors.forEach((color) => {
+        if (nextPositions[color.id]) {
           return
         }
-
         nextPositions[color.id] = getRandomPosition(
           canvasSize.width,
           canvasSize.height,
           nodeDiameter,
-          showNames
+          showNames,
+          Object.values(nextPositions)
         )
       })
 
@@ -969,10 +986,8 @@ export default function ContrastConstellationCanvas({
     setNodePositions(() => {
       const nextPositions: Record<number, Position> = {}
 
-      colors.forEach((color, index) => {
-        nextPositions[color.id] = getInitialPosition(
-          index,
-          colors.length,
+      colors.forEach((color) => {
+        nextPositions[color.id] = getRandomPosition(
           DEFAULT_CANVAS_SIZE.width,
           DEFAULT_CANVAS_SIZE.height,
           getNodeDiameter(
@@ -981,7 +996,7 @@ export default function ContrastConstellationCanvas({
             DEFAULT_CANVAS_SIZE.height
           ),
           showNames,
-          color.luminance
+          Object.values(nextPositions)
         )
       })
 
@@ -1113,7 +1128,7 @@ export default function ContrastConstellationCanvas({
         <p>{t('FocusOrPinAColorToHearItsContrastMatches')}</p>
       </div>
 
-      <div className={styles.topControls}>
+      <div className={styles['top-controls']}>
         <Select
           options={colorFormatOptions}
           value={
@@ -1133,7 +1148,7 @@ export default function ContrastConstellationCanvas({
           }}
           id="constellation-color-format"
           instructions={t('SelectColorFormat')}
-          className={styles.formatSelect}
+          className={styles['format-select']}
           hideDelete
           gray
           z={2}
@@ -1244,7 +1259,7 @@ export default function ContrastConstellationCanvas({
                 const partnerEdge = getPartnerEdge(node.id)
                 const previewEdge = previewEdgesByNode.get(node.id)
                 const isActive = activeNodeId === node.id
-                const ring = node.luminance > 0.179 ? '#0c1522' : '#ffffff'
+                const ring = node.luminance > 0.179 ? '#000000' : '#ffffff'
                 const visibleBadge =
                   partnerEdge ?? (previewBadges ? previewEdge : null)
 
@@ -1268,6 +1283,7 @@ export default function ContrastConstellationCanvas({
                       top: `${node.y}px`,
                       width: `${nodeDiameter}px`,
                       height: `${nodeDiameter}px`,
+                      ['--orb-border-width' as string]: `${node.luminance > 0.179 ? 4 : 2}px`,
                       ['--orb-color' as string]: node.hex,
                       ['--orb-ring' as string]: ring,
                     }}
@@ -1318,16 +1334,16 @@ export default function ContrastConstellationCanvas({
 
             <button
               type="button"
-              className={`${styles.handle} ${styles.leftHandle}`}
+              className={`${styles.handle} ${styles['left-handle']}`}
               aria-label={t('ResizeCanvasFromLeft')}
               onPointerDown={handleResizeStart(-1)}
-            />
+            ></button>
             <button
               type="button"
-              className={`${styles.handle} ${styles.rightHandle}`}
+              className={`${styles.handle} ${styles['right-handle']}`}
               aria-label={t('ResizeCanvasFromRight')}
               onPointerDown={handleResizeStart(1)}
-            />
+            ></button>
           </div>
         </div>
       </div>
@@ -1344,9 +1360,14 @@ export default function ContrastConstellationCanvas({
         {liveRegionMessage}
       </p>
 
-      <div className={styles.controls}>
-        <div className={styles.sizeControls}>
-          <label className={styles.rangeControl}>
+      <div
+        className={styles.controls}
+        style={{
+          width: `${canvasSize.width}px`,
+        }}
+      >
+        <div className={styles['size-controls']}>
+          <label className={styles['range-control']}>
             <span>{t('LineThickness')}</span>
             <input
               type="range"
@@ -1357,7 +1378,7 @@ export default function ContrastConstellationCanvas({
               onChange={(event) => setLineThickness(Number(event.target.value))}
             />
           </label>
-          <label className={styles.rangeControl}>
+          <label className={styles['range-control']}>
             <span>{t('OrbSize')}</span>
             <input
               type="range"
@@ -1368,7 +1389,7 @@ export default function ContrastConstellationCanvas({
               onChange={(event) => setOrbScale(Number(event.target.value))}
             />
           </label>
-          <label className={styles.rangeControl}>
+          <label className={styles['range-control']}>
             <span>{t('ColorNameSize')}</span>
             <input
               type="range"
@@ -1379,7 +1400,7 @@ export default function ContrastConstellationCanvas({
               onChange={(event) => setLabelScale(Number(event.target.value))}
             />
           </label>
-          <label className={styles.rangeControl}>
+          <label className={styles['range-control']}>
             <span>{t('BadgeSize')}</span>
             <input
               type="range"
@@ -1395,50 +1416,8 @@ export default function ContrastConstellationCanvas({
           </label>
         </div>
 
-        <div className={styles.backgroundControls}>
-          <div className={styles.backgroundPickerWrap}>
-            <label
-              htmlFor="constellation-background-color"
-              className={styles.backgroundPickerLabel}
-            >
-              {t('BackgroundColor')}:
-            </label>
-            <input
-              id="constellation-background-color"
-              type="color"
-              value={backgroundHex}
-              onChange={(event) =>
-                handleBackgroundPickerChange(event.target.value)
-              }
-              className={styles.backgroundColorInput}
-              aria-label={t('BackgroundColor')}
-            />
-          </div>
-          <label className={styles.rangeControl}>
-            <span>{t('BackgroundHue')}</span>
-            <input
-              type="range"
-              min={0}
-              max={360}
-              step={1}
-              value={backgroundHue}
-              onChange={(event) => setBackgroundHue(Number(event.target.value))}
-            />
-          </label>
-          <label className={styles.rangeControl}>
-            <span>{t('BackgroundSaturation')}</span>
-            <input
-              type="range"
-              min={0}
-              max={100}
-              step={1}
-              value={backgroundSaturation}
-              onChange={(event) =>
-                setBackgroundSaturation(Number(event.target.value))
-              }
-            />
-          </label>
-          <label className={styles.rangeControl}>
+        <div className={styles['background-controls']}>
+          <label className={styles['range-control']}>
             <span>{t('BackgroundLightness')}</span>
             <input
               type="range"
@@ -1453,28 +1432,28 @@ export default function ContrastConstellationCanvas({
           </label>
         </div>
 
-        <div className={styles.copyGroup}>
+        <div className={styles['copy-group']}>
           {activeNode ? (
             <>
               <CopyToClipboard
                 value={activeNode.hex}
                 label={activeNode.hex}
                 ariaLabel={`${activeNode.hex} ${t('CopyToClipboard')}`}
-                className={styles.copyButton}
+                className={styles['copy-button']}
               />
               <CopyToClipboard
                 value={activeNode.color}
                 label={activeNode.color}
                 ariaLabel={`${activeNode.color} ${t('CopyToClipboard')}`}
-                className={styles.copyButton}
+                className={styles['copy-button']}
               />
             </>
           ) : (
             <>
-              <span className={styles.copyPlaceholder}>
+              <span className={styles['copy-placeholder']}>
                 {t('CurrentThreshold')}
               </span>
-              <span className={styles.copyPlaceholder}>{threshold}:1</span>
+              <span className={styles['copy-placeholder']}>{threshold}:1</span>
             </>
           )}
         </div>
@@ -1486,7 +1465,7 @@ export default function ContrastConstellationCanvas({
               type="button"
               aria-pressed={threshold === value}
               aria-label={`${t('ShowColorLinksAtContrastAndAbove')} ${value} to 1`}
-              className={`${styles.thresholdButton} ${threshold === value ? styles.thresholdActive : ''}`}
+              className={`${styles['threshold-button']} ${threshold === value ? styles['threshold-active'] : ''}`}
               onClick={() => setThreshold(value)}
             >
               {value}:1

@@ -20,17 +20,23 @@
   margin: 0.3rem 0 0;
 }
 
-.topControls {
+.top-controls {
   width: 100%;
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  align-items: center;
+  align-items: flex-end;
   gap: 0.8rem;
 }
 
-.formatSelect {
+.format-select {
   min-width: 180px;
+  margin: 0;
+}
+
+.format-select + button {
+  border-radius: 999px;
+  padding: 0.44rem 1.1rem;
 }
 
 .stage {
@@ -51,12 +57,12 @@
   margin-inline: auto;
   border-radius: 1.8rem 1.8rem 6px 6px;
   overflow: hidden;
-  border: 3px solid rgba(136, 210, 255, 0.38);
+  border: 3px solid hsla(0, 00%, 33%, 0.38);
   box-shadow: 0 16px 40px -24px rgba(7, 15, 28, 0.7);
 }
 
 .canvas.light {
-  border-color: rgba(28, 37, 48, 0.22);
+  border-color: hsla(0, 00%, 33%, 0.44);
 }
 
 .lines {
@@ -131,7 +137,7 @@
   inset: 0;
   border-radius: 50%;
   background: var(--orb-color);
-  border: 4px solid var(--orb-ring);
+  border: var(--orb-border-width) solid var(--orb-ring);
   box-shadow: 0 10px 24px -12px rgba(0, 0, 0, 0.5);
 }
 
@@ -161,14 +167,14 @@
 
 .badge {
   position: absolute;
-  top: -0.65rem;
+  top: -2em;
   left: 50%;
   transform: translateX(-50%);
   padding: calc(0.18rem * var(--badge-scale, 1)) calc(0.48rem * var(--badge-scale, 1));
   border-radius: 999px;
   font-size: calc(0.72rem * var(--badge-scale, 1));
   font-weight: 700;
-  background: rgba(7, 18, 31, 0.76);
+  background: hsl(0, 0%, 10%, 0.8);
   color: #ffffff;
   white-space: nowrap;
 }
@@ -201,13 +207,13 @@
   box-shadow: 0 0 0 2px rgba(10, 18, 28, 0.25);
 }
 
-.leftHandle {
+.left-handle {
   left: 0;
   border-radius: 4px 40px 4px 4px;
   cursor: nesw-resize;
 }
 
-.rightHandle {
+.right-handle {
   right: 0;
   border-radius: 40px 4px 4px 4px;
   cursor: nwse-resize;
@@ -219,16 +225,16 @@
   gap: 1rem;
   justify-content: center;
   align-items: center;
-  padding: 1rem 1.2rem;
+  padding: 1.6rem 1rem 1rem;
   border: 2px solid var(--color-gray-2);
   border-top-color: var(--color-gray-1);
   border-radius: 1.5rem;
   box-shadow: 0 5px 10px -5px var(--color-gray-4);
 }
 
-.copyGroup,
-.sizeControls,
-.backgroundControls,
+.copy-group,
+.size-controls,
+.background-controls,
 .thresholds,
 .actions {
   display: flex;
@@ -238,45 +244,52 @@
   justify-content: center;
 }
 
-.copyButton,
-.copyPlaceholder,
-.thresholdButton {
+.copy-button,
+.copy-placeholder,
+.threshold-button {
   min-height: 2.5rem;
   padding: 0.55rem 0.9rem;
   border-radius: 999px;
 }
 
-.copyButton {
+.copy-button {
   background: rgba(255, 255, 255, 0.14);
 }
 
-.copyPlaceholder {
+.copy-placeholder {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: rgba(255, 255, 255, 0.08);
+  background: transparent;
   font-weight: 700;
 }
 
-.thresholdButton {
+.threshold-button {
   border: 1px solid currentColor;
   background: transparent;
   font-weight: 700;
 }
 
-.thresholdActive {
+.threshold-button:hover,
+.threshold-button:focus-visible {
   background: var(--color-gray-2);
+  color: white;
 }
 
-.sizeControls {
+.threshold-active {
+  background: var(--color-gray-3);
+  pointer-events: none;
+}
+
+.size-controls {
   width: 100%;
 }
 
-.backgroundControls {
+.background-controls {
   width: 100%;
 }
 
-.backgroundPickerWrap {
+.background-picker-wrap {
   display: flex;
   flex-flow: row wrap;
   align-items: center;
@@ -285,11 +298,11 @@
   width: 100%;
 }
 
-.backgroundPickerLabel {
+.background-picker-label {
   text-align: center;
 }
 
-.backgroundColorInput {
+.background-color-input {
   position: relative;
   --clamp: clamp(33px, 12vw, 4em);
   min-width: var(--clamp);
@@ -306,12 +319,12 @@
   transition-timing-function: var(--transition-type);
 }
 
-.backgroundColorInput:hover,
-.backgroundColorInput:focus-visible {
+.background-color-input:hover,
+.background-color-input:focus-visible {
   outline-width: 10px;
 }
 
-.backgroundColorInput::before {
+.background-color-input::before {
   content: '';
   position: absolute;
   top: 7px;
@@ -322,12 +335,12 @@
   outline: 3px solid black;
 }
 
-.canvas.light ~ .controls .backgroundColorInput,
-.backgroundColorInput.light {
+.canvas.light ~ .controls .background-color-input,
+.background-color-input.light {
   outline: 7px solid black;
 }
 
-.rangeControl {
+.range-control {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -335,7 +348,7 @@
   gap: 0.45rem;
 }
 
-.rangeControl input {
+.range-control input {
   width: min(220px, 60vw);
 }
 

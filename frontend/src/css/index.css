@@ -421,7 +421,7 @@ main {
   max-width: calc(var(--widest) - calc(var(--page-padding) * 2));
   z-index: 3;
 }
-.fadeOut .nav-sub {
+.fade-out .nav-sub {
   -webkit-animation: 0.5s fadeOutUp forwards;
   -moz-animation: 0.5s fadeOutUp forwards;
   -o-animation: 0.5s fadeOutUp forwards;
@@ -702,7 +702,7 @@ body .z {
   margin-right: auto;
 }
 
-.fadeIn {
+.fade-in {
   -webkit-animation: 0.5s fadeIn forwards;
   -moz-animation: 0.5s fadeIn forwards;
   -o-animation: 0.5s fadeIn forwards;
@@ -710,7 +710,7 @@ body .z {
   animation: 0.5s fadeIn forwards;
 }
 
-.fadeOut {
+.fade-out {
   -webkit-animation: 0.5s fadeOut forwards;
   -moz-animation: 0.5s fadeOut forwards;
   -o-animation: 0.5s fadeOut forwards;

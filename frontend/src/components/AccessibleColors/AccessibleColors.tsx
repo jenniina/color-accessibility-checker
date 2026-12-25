@@ -1596,7 +1596,6 @@ const AccessibleColors: FC = () => {
                       >
                         <ColorsInput
                           block={block}
-                          sharedFormat={colorFormat}
                           updateColor={updateColor}
                           width={width}
                           hexToRGB={hexToRGB}
