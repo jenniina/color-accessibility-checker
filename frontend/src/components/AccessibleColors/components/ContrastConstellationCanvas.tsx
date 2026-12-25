@@ -75,6 +75,7 @@ const DEFAULT_LABEL_SCALE = 1
 const DEFAULT_BADGE_SCALE = 1
 const DEFAULT_ORB_SCALE = 1
 const DEFAULT_LINE_THICKNESS = 1
+const DEFAULT_PNG_EXPORT_SCALE = 2
 const DEFAULT_BACKGROUND_HUE = 214
 const DEFAULT_BACKGROUND_SATURATION = 0
 const DEFAULT_BACKGROUND_LIGHTNESS_DARK = 22
@@ -293,6 +294,10 @@ export default function ContrastConstellationCanvas({
   const [lineThickness, setLineThickness] = useLocalStorage(
     'Jenniina-constellation-line-thickness',
     DEFAULT_LINE_THICKNESS
+  )
+  const [pngExportScale, setPngExportScale] = useLocalStorage(
+    'Jenniina-constellation-png-export-scale',
+    DEFAULT_PNG_EXPORT_SCALE
   )
   const [orbScale, setOrbScale] = useLocalStorage(
     'Jenniina-constellation-orb-scale',
@@ -686,7 +691,7 @@ export default function ContrastConstellationCanvas({
 
   const liveRegionMessage = useMemo(() => {
     if (!activeNode) {
-      return `${t('ColorConstellation')}. ${nodes.length} ${t('DraggableColors')}. ${t('CurrentThreshold')} ${threshold} to 1. ${t('FocusOrPinAColorToHearItsContrastMatches')}`
+      return `${t('ColorConstellation')}. ${nodes.length} ${t('DraggableColors')}. ${t('CurrentThreshold')} ${threshold} to 1. ${t('FocusOrPinAColorToRevealItsContrastMatches')}`
     }
 
     if (activePartnerSummaries.length === 0) {
@@ -975,6 +980,7 @@ export default function ContrastConstellationCanvas({
     setLabelScale(DEFAULT_LABEL_SCALE)
     setBadgeScale(DEFAULT_BADGE_SCALE)
     setLineThickness(DEFAULT_LINE_THICKNESS)
+    setPngExportScale(DEFAULT_PNG_EXPORT_SCALE)
     setOrbScale(DEFAULT_ORB_SCALE)
     setBackgroundHue(DEFAULT_BACKGROUND_HUE)
     setBackgroundSaturation(DEFAULT_BACKGROUND_SATURATION)
@@ -1013,6 +1019,7 @@ export default function ContrastConstellationCanvas({
     setCanvasSize,
     setLabelScale,
     setLineThickness,
+    setPngExportScale,
     setOrbScale,
     showNames,
   ])
@@ -1069,10 +1076,10 @@ export default function ContrastConstellationCanvas({
 
     img.onload = () => {
       const canvas = document.createElement('canvas')
-      canvas.width = svgWidth
-      canvas.height = svgHeight
+      canvas.width = Math.round(svgWidth * pngExportScale)
+      canvas.height = Math.round(svgHeight * pngExportScale)
       const context = canvas.getContext('2d')
-      context?.drawImage(img, 0, 0)
+      context?.drawImage(img, 0, 0, canvas.width, canvas.height)
 
       const pngDataUrl = canvas.toDataURL('image/png')
       const link = document.createElement('a')
@@ -1091,7 +1098,7 @@ export default function ContrastConstellationCanvas({
     }
 
     img.src = url
-  }, [buildSvg, dispatch, nodes.length, t])
+  }, [buildSvg, dispatch, nodes.length, pngExportScale, t])
 
   const instructionsId = 'accessible-colors-constellation-instructions'
   const liveRegionId = 'accessible-colors-constellation-status'
@@ -1122,40 +1129,28 @@ export default function ContrastConstellationCanvas({
   )
 
   return (
-    <section className={styles.section} ref={componentRef}>
+    <section
+      className={`${styles.section} ${lightTheme ? styles.light : ''}`}
+      ref={componentRef}
+    >
       <div className={styles.header}>
         <h2>{t('ColorConstellation')}</h2>
-        <p>{t('FocusOrPinAColorToHearItsContrastMatches')}</p>
+        <p>{t('FocusOrPinAColorToRevealItsContrastMatches')}</p>
       </div>
 
-      <div className={styles['top-controls']}>
-        <Select
-          options={colorFormatOptions}
-          value={
-            {
-              value: colorFormat,
-              label: colorFormatOptions.find(
-                (option) => option.value === colorFormat
-              )?.label,
-            } as SelectOption
-          }
-          onChange={(option) => {
-            if (!option) {
-              return
-            }
-
-            onColorFormatChange(option.value as ColorBlock['colorFormat'])
-          }}
-          id="constellation-color-format"
-          instructions={t('SelectColorFormat')}
-          className={styles['format-select']}
-          hideDelete
-          gray
-          z={2}
-        />
-
+      <div
+        className={styles['top-controls']}
+        style={{
+          width: `${canvasSize.width}px`,
+        }}
+      >
+        <button type="button" onClick={onToggleShowNames} className="gray">
+          {showNames ? t('HideColorName') : t('ShowColorName')}
+          <Icon lib="bi" name={showNames ? 'BiHide' : 'BiShowAlt'} />
+        </button>
         <button type="button" className="gray" onClick={resetLayout}>
-          {t('Reset')}
+          {t('Reset')}{' '}
+          <Icon lib="bi" name="BiReset" style={{ fontSize: '1.1em' }} />
         </button>
       </div>
 
@@ -1334,16 +1329,24 @@ export default function ContrastConstellationCanvas({
 
             <button
               type="button"
-              className={`${styles.handle} ${styles['left-handle']}`}
+              className={`tooltip-wrap ${styles.handle} ${backgroundLightness > 50 ? styles['light-handle'] : styles['dark-handle']} ${styles['left-handle']}`}
               aria-label={t('ResizeCanvasFromLeft')}
               onPointerDown={handleResizeStart(-1)}
-            ></button>
+            >
+              <span className="tooltip narrow2 above left  ">
+                {t('Resize')}
+              </span>
+            </button>
             <button
               type="button"
-              className={`${styles.handle} ${styles['right-handle']}`}
+              className={`tooltip-wrap ${styles.handle} ${backgroundLightness > 50 ? styles['light-handle'] : styles['dark-handle']} ${styles['right-handle']}`}
               aria-label={t('ResizeCanvasFromRight')}
               onPointerDown={handleResizeStart(1)}
-            ></button>
+            >
+              <span className="tooltip narrow2 above right  ">
+                {t('Resize')}
+              </span>
+            </button>
           </div>
         </div>
       </div>
@@ -1360,12 +1363,68 @@ export default function ContrastConstellationCanvas({
         {liveRegionMessage}
       </p>
 
+      <div className={styles['copy-group']}>
+        {activeNode ? (
+          <>
+            <span className={styles['color-label']}>{t('Copy')}: </span>
+            <CopyToClipboard
+              value={activeNode.color}
+              label={activeNode.color}
+              ariaLabel={`${activeNode.color} ${t('CopyToClipboard')}`}
+              className={styles['copy-button']}
+            />
+            <CopyToClipboard
+              value={activeNode.hex}
+              label={activeNode.hex}
+              ariaLabel={`${activeNode.hex} ${t('CopyToClipboard')}`}
+              className={styles['copy-button']}
+            />
+          </>
+        ) : (
+          <span> </span>
+        )}
+      </div>
+
       <div
         className={styles.controls}
         style={{
           width: `${canvasSize.width}px`,
         }}
       >
+        <div className={styles.thresholds}>
+          <span className={styles['color-label']}>
+            {t('CurrentThreshold')}: <b> {threshold}:1</b>
+          </span>
+          {THRESHOLDS.map((value) => (
+            <button
+              key={value}
+              type="button"
+              aria-pressed={threshold === value}
+              aria-label={`${t('ShowColorLinksAtContrastAndAbove')} ${value} to 1`}
+              className={`${styles['threshold-button']} ${threshold === value ? styles['threshold-active'] : ''}`}
+              onClick={() => setThreshold(value)}
+            >
+              {value}:1
+            </button>
+          ))}
+        </div>
+
+        <div className={styles['background-controls']}>
+          <label className={styles['range-control']}>
+            <span>{t('BackgroundLightness')}</span>
+            <input
+              type="range"
+              min={0}
+              max={100}
+              step={1}
+              value={backgroundLightness}
+              onChange={(event) =>
+                setBackgroundLightness(Number(event.target.value))
+              }
+            />
+            <span>{backgroundLightness}</span>
+          </label>
+        </div>
         <div className={styles['size-controls']}>
           <label className={styles['range-control']}>
             <span>{t('LineThickness')}</span>
@@ -1382,7 +1441,7 @@ export default function ContrastConstellationCanvas({
             <span>{t('OrbSize')}</span>
             <input
               type="range"
-              min={0.7}
+              min={0.5}
               max={1.6}
               step={0.05}
               value={orbScale}
@@ -1414,70 +1473,25 @@ export default function ContrastConstellationCanvas({
               }}
             />
           </label>
-        </div>
-
-        <div className={styles['background-controls']}>
           <label className={styles['range-control']}>
-            <span>{t('BackgroundLightness')}</span>
+            <span>
+              {t('PNGExportScale')}: {pngExportScale}x
+            </span>
             <input
               type="range"
-              min={0}
-              max={100}
-              step={1}
-              value={backgroundLightness}
+              min={1}
+              max={3}
+              step={0.5}
+              value={pngExportScale}
               onChange={(event) =>
-                setBackgroundLightness(Number(event.target.value))
+                setPngExportScale(Number(event.target.value))
               }
+              aria-label={t('PNGExportScale')}
             />
           </label>
         </div>
 
-        <div className={styles['copy-group']}>
-          {activeNode ? (
-            <>
-              <CopyToClipboard
-                value={activeNode.hex}
-                label={activeNode.hex}
-                ariaLabel={`${activeNode.hex} ${t('CopyToClipboard')}`}
-                className={styles['copy-button']}
-              />
-              <CopyToClipboard
-                value={activeNode.color}
-                label={activeNode.color}
-                ariaLabel={`${activeNode.color} ${t('CopyToClipboard')}`}
-                className={styles['copy-button']}
-              />
-            </>
-          ) : (
-            <>
-              <span className={styles['copy-placeholder']}>
-                {t('CurrentThreshold')}
-              </span>
-              <span className={styles['copy-placeholder']}>{threshold}:1</span>
-            </>
-          )}
-        </div>
-
-        <div className={styles.thresholds}>
-          {THRESHOLDS.map((value) => (
-            <button
-              key={value}
-              type="button"
-              aria-pressed={threshold === value}
-              aria-label={`${t('ShowColorLinksAtContrastAndAbove')} ${value} to 1`}
-              className={`${styles['threshold-button']} ${threshold === value ? styles['threshold-active'] : ''}`}
-              onClick={() => setThreshold(value)}
-            >
-              {value}:1
-            </button>
-          ))}
-        </div>
-
         <div className={styles.actions}>
-          <button type="button" onClick={onToggleShowNames} className="gray">
-            {showNames ? t('HideColorName') : t('ShowColorName')}
-            <Icon lib="bi" name={showNames ? 'BiHide' : 'BiShowAlt'} />
-          </button>
           <button type="button" className="gray" onClick={saveAsPNG}>
             {t('SavePNG')}
             <Icon lib="pi" name="PiDownloadSimpleFill" />

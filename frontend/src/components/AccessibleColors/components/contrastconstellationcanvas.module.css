@@ -24,17 +24,12 @@
   width: 100%;
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
+  justify-content: flex-end;
   align-items: flex-end;
   gap: 0.8rem;
 }
 
-.format-select {
-  min-width: 180px;
-  margin: 0;
-}
-
-.format-select + button {
+.top-controls button {
   border-radius: 999px;
   padding: 0.44rem 1.1rem;
 }
@@ -196,26 +191,46 @@
   box-shadow: 0 6px 14px -10px rgba(0, 0, 0, 0.5);
 }
 
-.handle {
+.canvas .handle {
   position: absolute;
-  bottom: 0;
-  width: 2em;
-  height: 1.8em;
-  border: 0;
+  bottom: -2.4em;
+  width: 4em;
+  height: 4em;
   border-radius: 4px;
-  background: rgba(255, 255, 255, 0.75);
+  background: hsla(0, 0%, 50%, 0.5);
   box-shadow: 0 0 0 2px rgba(10, 18, 28, 0.25);
 }
 
+.handle.dark-handle {
+  background: hsla(0, 0%, 90%, 0.5);
+  border: 8px double var(--color-gray-1);
+}
+.handle.light-handle {
+  background: hsla(0, 0%, 10%, 0.5);
+  border: 8px double var(--color-gray-3);
+}
+.handle:hover,
+.handle:focus-visible {
+  border: 10px double var(--color-gray-3);
+}
+.handle.dark-handle:hover,
+.handle.dark-handle:focus-visible {
+  border-color: var(--color-gray-2);
+}
+.handle.light-handle:hover,
+.handle.light-handle:focus-visible {
+  border-color: var(--color-gray-4);
+}
+
 .left-handle {
-  left: 0;
-  border-radius: 4px 40px 4px 4px;
+  left: -2.4em;
+  rotate: 45deg;
   cursor: nesw-resize;
 }
 
 .right-handle {
-  right: 0;
-  border-radius: 40px 4px 4px 4px;
+  right: -2.4em;
+  rotate: -45deg;
   cursor: nwse-resize;
 }
 
@@ -243,25 +258,38 @@
   align-items: center;
   justify-content: center;
 }
-
+.copy-group {
+  width: 100%;
+}
 .copy-button,
-.copy-placeholder,
+.color-label,
+.color-value,
 .threshold-button {
-  min-height: 2.5rem;
-  padding: 0.55rem 0.9rem;
+  min-height: 2rem;
   border-radius: 999px;
 }
 
-.copy-button {
-  background: rgba(255, 255, 255, 0.14);
+.copy-group .copy-button {
+  background: var(--color-gray-2);
+  padding: 0 1.1em;
+}
+.copy-group .copy-button:hover,
+.copy-group .copy-button:focus-visible {
+  padding: 0 1.1em;
 }
 
-.copy-placeholder {
+.color-label {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   background: transparent;
   font-weight: 700;
+}
+
+.color-label b {
+  margin-left: 0.3rem;
+  min-width: 2.8rem;
+  text-align: left;
 }
 
 .threshold-button {
@@ -272,12 +300,11 @@
 
 .threshold-button:hover,
 .threshold-button:focus-visible {
-  background: var(--color-gray-2);
-  color: white;
+  background: var(--color-gray-5);
 }
 
 .threshold-active {
-  background: var(--color-gray-3);
+  background: var(--color-gray-2);
   pointer-events: none;
 }
 
@@ -349,7 +376,7 @@
 }
 
 .range-control input {
-  width: min(220px, 60vw);
+  width: min(180px, 60vw);
 }
 
 .actions button {

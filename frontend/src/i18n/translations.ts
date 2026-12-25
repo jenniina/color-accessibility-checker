@@ -755,14 +755,14 @@ export const translations = {
     cs: 'Aktuální práh',
     fi: 'Nykyinen kynnys',
   },
-  FocusOrPinAColorToHearItsContrastMatches: {
-    en: 'Focus or pin a color to hear its contrast matches.',
-    es: 'Enfoque o fije un color para escuchar sus coincidencias de contraste.',
-    fr: 'Placez le focus sur une couleur ou épinglez-la pour entendre ses correspondances de contraste.',
-    de: 'Fokussieren oder fixieren Sie eine Farbe, um ihre Kontrasttreffer zu hören.',
-    pt: 'Foque ou fixe uma cor para ouvir suas correspondências de contraste.',
+  FocusOrPinAColorToRevealItsContrastMatches: {
+    en: 'Focus or pin a color to reveal its contrast matches.',
+    es: 'Enfoque o fije un color para ver sus coincidencias de contraste.',
+    fr: 'Placez le focus sur une couleur ou épinglez-la pour voir ses correspondances de contraste.',
+    de: 'Fokussieren oder fixieren Sie eine Farbe, um ihre Kontrasttreffer zu sehen.',
+    pt: 'Foque ou fixe uma cor para ver suas correspondências de contraste.',
     cs: 'Zaměřte nebo připněte barvu, abyste slyšeli její kontrastní shody.',
-    fi: 'Kohdista väriin tai kiinnitä se kuullaksesi sen kontrastiosumat.',
+    fi: 'Kohdista väriin tai kiinnitä se nähdäksesi sen kontrastiosumat.',
   },
   NoVisibleMatchesAtTheCurrentThreshold: {
     en: 'No visible matches at the current threshold',
@@ -835,6 +835,15 @@ export const translations = {
     pt: 'Esta é uma constelação de cores arrastável. Use Tab para ir até uma cor, use as teclas de seta para movê-la, pressione Enter ou Espaço para fixá-la e pressione Escape para limpar a seleção atual. O estado ao vivo anuncia as correspondências de contraste visíveis no limite selecionado.',
     cs: 'Toto je přetahovatelná barevná konstelace. Pomocí klávesy Tab přejděte na barvu, šipkami ji posuňte, klávesou Enter nebo mezerníkem ji připněte a klávesou Escape vymažte aktuální výběr. Živý stav oznamuje viditelné kontrastní shody při zvoleném prahu.',
     fi: 'Tämä on siirrettävä värikonstellaatio. Siirry väriin sarkaimella, liikuta sitä nuolinäppäimillä, kiinnitä se Enterillä tai välilyönnillä ja tyhjennä nykyinen valinta Escapella. Live-tila ilmoittaa valitun kynnyksen näkyvät kontrastiosumat.',
+  },
+  Resize: {
+    en: 'Resize',
+    es: 'Redimensionar',
+    fr: 'Redimensionner',
+    de: 'Größe ändern',
+    pt: 'Redimensionar',
+    cs: 'Změnit velikost',
+    fi: 'Muuta kokoa',
   },
   ResizeCanvasFromLeft: {
     en: 'Resize canvas from the left corner',
@@ -1042,6 +1051,15 @@ export const translations = {
     pt: 'Salvar PNG',
     cs: 'Uložit PNG',
     fi: 'Tallenna PNG',
+  },
+  PNGExportScale: {
+    en: 'PNG export scale',
+    es: 'Escala de exportación PNG',
+    fr: 'Échelle d’exportation PNG',
+    de: 'PNG-Exportskalierung',
+    pt: 'Escala de exportação PNG',
+    cs: 'Měřítko exportu PNG',
+    fi: 'PNG-viennin skaalaus',
   },
   PleaseChooseAtLeastTwoColors: {
     en: 'Please choose at least two colors',
