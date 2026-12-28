@@ -251,7 +251,7 @@
 .controls {
   display: flex;
   flex-wrap: wrap;
-  gap: 1rem;
+  gap: 1.4rem;
   justify-content: center;
   align-items: center;
   padding: 1.6rem 0.9em 1rem;
@@ -349,7 +349,7 @@
 
 .background-controls {
   width: 100%;
-  gap: 1rem 2rem;
+  gap: 1.4rem 2rem;
 }
 
 .range-control {
@@ -371,7 +371,17 @@
 .background-controls .range-control input {
   width: min(calc(150px - 1.5em), calc(60vw - 1.5em));
 }
-
+.background-controls .checkbox-control {
+  min-width: 33%;
+  text-align: center;
+}
+.background-controls .checkbox-control span {
+  margin-right: 0.6em;
+}
+.background-controls .checkbox-control input[type='checkbox' i] {
+  font-size: 1em;
+  outline-width: 0.3em;
+}
 .actions button {
   display: inline-flex;
   align-items: center;
