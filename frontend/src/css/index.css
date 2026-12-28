@@ -894,7 +894,7 @@ body .z {
   border-radius: 1.5em;
 }
 .accordion-inner.login {
-  width: clamp(80px, 100vw, 300px);
+  width: clamp(80px, 100vw, 500px);
 }
 .login-icon-wrap {
   display: flex;
