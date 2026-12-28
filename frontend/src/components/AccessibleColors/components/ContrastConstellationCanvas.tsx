@@ -249,11 +249,19 @@ function getParallelLineCoordinates(
 
 type ContrastLevel = 'AAA' | 'AA' | 'UI' | null
 
-function getLineColor(level: ContrastLevel, backgroundLightness: number) {
+function getLineColor(
+  level: ContrastLevel,
+  backgroundLightness: number,
+  grayscale: boolean
+) {
   const palette =
-    backgroundLightness > 50
+    !grayscale && backgroundLightness > 50
       ? { AAA: '#0C3D00', AA: '#66005E', UI: '#0300BD' }
-      : { AAA: '#78FF57', AA: '#FFDBFC', UI: '#99F1FF' }
+      : !grayscale
+        ? { AAA: '#78FF57', AA: '#FFDBFC', UI: '#99F1FF' }
+        : grayscale && backgroundLightness > 50
+          ? { AAA: '#000000', AA: '#1A1A1A', UI: '#363636' }
+          : { AAA: '#FFFFFF', AA: '#F2F2F2', UI: '#E6E6E6' }
 
   return palette[level ?? 'AA']
 }
@@ -327,6 +335,10 @@ export default function ContrastConstellationCanvas({
     lightTheme
       ? DEFAULT_BACKGROUND_LIGHTNESS_LIGHT
       : DEFAULT_BACKGROUND_LIGHTNESS_DARK
+  )
+  const [grayscale, setGrayscale] = useLocalStorage(
+    'Jenniina-constellation-grayscale',
+    false
   )
   const badgePreviewTimeoutRef = useRef<number | null>(null)
   const [previewBadges, setPreviewBadges] = useState(false)
@@ -907,7 +919,7 @@ export default function ContrastConstellationCanvas({
           return ''
         }
 
-        const stroke = getLineColor(edge.level, backgroundLightness)
+        const stroke = getLineColor(edge.level, backgroundLightness, grayscale)
 
         if (edge.level === 'AAA') {
           const [firstLine, secondLine] = getParallelLineCoordinates(
@@ -1189,7 +1201,11 @@ export default function ContrastConstellationCanvas({
                   const isHighlighted =
                     activeNodeId != null &&
                     (edge.from === activeNodeId || edge.to === activeNodeId)
-                  const stroke = getLineColor(edge.level, backgroundLightness)
+                  const stroke = getLineColor(
+                    edge.level,
+                    backgroundLightness,
+                    grayscale
+                  )
 
                   const className = `${styles.line} ${
                     edge.level === 'AAA'
@@ -1431,6 +1447,14 @@ export default function ContrastConstellationCanvas({
               }
             />
             <span>{backgroundLightness}</span>
+          </label>
+          <label className={styles['checkbox-control']}>
+            <span>{t('GrayscaleLines')}</span>
+            <input
+              type="checkbox"
+              checked={grayscale}
+              onChange={(event) => setGrayscale(event.target.checked)}
+            />
           </label>
         </div>
         <div className={styles['size-controls']}>

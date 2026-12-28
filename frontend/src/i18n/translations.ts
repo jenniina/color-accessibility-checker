@@ -755,6 +755,15 @@ export const translations = {
     cs: 'Aktuální práh',
     fi: 'Nykyinen kynnys',
   },
+  GrayscaleLines: {
+    en: 'Grayscale lines',
+    es: 'Líneas en escala de grises',
+    fr: 'Lignes en échelle de gris',
+    de: 'Graustufen-Linien',
+    pt: 'Linhas em escala de cinza',
+    cs: 'Čáry v odstínech šedi',
+    fi: 'Harmaasävyviivat',
+  },
   FocusOrPinAColorToRevealItsContrastMatches: {
     en: 'Focus or pin a color to reveal its contrast matches.',
     es: 'Enfoque o fije un color para ver sus coincidencias de contraste.',
