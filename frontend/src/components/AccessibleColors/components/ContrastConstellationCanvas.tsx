@@ -100,6 +100,13 @@ function getNodeDiameter(count: number, width: number, height: number) {
   return clamp(Math.round(shorterSide / sizeFactor), 58, 108)
 }
 
+function getNodeRingColors(luminance: number) {
+  const border = luminance > 0.179 ? '#000000' : '#ffffff'
+  return {
+    border,
+  }
+}
+
 function parseBlockToHex(block: ColorBlock) {
   if (block.colorFormat === 'hex') {
     return block.color.toUpperCase()
@@ -260,8 +267,8 @@ function getLineColor(
       : !grayscale
         ? { AAA: '#78FF57', AA: '#FFDBFC', UI: '#99F1FF' }
         : grayscale && backgroundLightness > 50
-          ? { AAA: '#000000', AA: '#1A1A1A', UI: '#363636' }
-          : { AAA: '#FFFFFF', AA: '#F2F2F2', UI: '#E6E6E6' }
+          ? { AAA: '#363636', AA: '#1A1A1A', UI: '#000000' }
+          : { AAA: '#E6E6E6', AA: '#F2F2F2', UI: '#FFFFFF' }
 
   return palette[level ?? 'AA']
 }
@@ -906,7 +913,6 @@ export default function ContrastConstellationCanvas({
 
   const buildSvg = useCallback(() => {
     const background = `hsl(${backgroundHue}, ${backgroundSaturation}%, ${backgroundLightness}%)`
-    const frame = lightTheme ? '#1a2029' : '#88d2ff'
     const labelColor = lightTheme ? '#1b1d1f' : '#f7f7f8'
     const radius = Math.round(nodeDiameter / 2)
 
@@ -943,7 +949,7 @@ export default function ContrastConstellationCanvas({
       .join('')
     const nodeMarkup = nodes
       .map((node) => {
-        const ring = node.luminance > 0.179 ? '#09131f' : '#ffffff'
+        const { border } = getNodeRingColors(node.luminance)
         const highlight =
           node.luminance > 0.6
             ? 'rgba(255,255,255,0.35)'
@@ -953,7 +959,7 @@ export default function ContrastConstellationCanvas({
           : ''
 
         return `<g>
-          <circle cx="${node.x}" cy="${node.y}" r="${radius}" fill="${node.hex}" stroke="${ring}" stroke-width="4" />
+          <circle cx="${node.x}" cy="${node.y}" r="${radius}" fill="${node.hex}" stroke="${border}" stroke-width="${border === '#000000' ? '4' : '2'}" />
           <circle cx="${node.x - radius * 0.28}" cy="${node.y - radius * 0.28}" r="${Math.max(8, Math.round(radius * 0.28))}" fill="${highlight}" />
           ${label}
         </g>`
@@ -961,8 +967,7 @@ export default function ContrastConstellationCanvas({
       .join('')
 
     const svgContent = `<svg xmlns="http://www.w3.org/2000/svg" width="${canvasSize.width}" height="${canvasSize.height}" viewBox="0 0 ${canvasSize.width} ${canvasSize.height}">
-      <rect width="100%" height="100%" rx="26" ry="26" fill="${background}" />
-      <rect x="2" y="2" width="${canvasSize.width - 4}" height="${canvasSize.height - 4}" rx="24" ry="24" fill="none" stroke="${frame}" stroke-width="4" opacity="0.45" />
+      <rect width="100%" height="100%" fill="${background}" /> 
       ${lines}
       ${nodeMarkup}
     </svg>`
@@ -1132,21 +1137,6 @@ export default function ContrastConstellationCanvas({
     [badgeScale, backgroundStyleValue, canvasOffsetX, labelScale]
   )
 
-  const handleBackgroundPickerChange = useCallback(
-    (value: string) => {
-      try {
-        const rgb = hexToRGB(value)
-        const hsl = rgbToHSL(rgb.r, rgb.g, rgb.b)
-        setBackgroundHue(hsl.h)
-        setBackgroundSaturation(hsl.s)
-        setBackgroundLightness(hsl.l)
-      } catch {
-        // Ignore invalid values from the native color input.
-      }
-    },
-    [setBackgroundHue, setBackgroundLightness, setBackgroundSaturation]
-  )
-
   return (
     <section
       className={`${styles.section} ${lightTheme ? styles.light : ''}`}
@@ -1155,6 +1145,26 @@ export default function ContrastConstellationCanvas({
       <div className={styles.header}>
         <h2>{t('ColorConstellation')}</h2>
         <p>{t('FocusOrPinAColorToRevealItsContrastMatches')}</p>
+        <p>{t('DragOrbsToMoveThem')}.</p>
+        <ul className={styles['no-list-style']}>
+          <li>
+            <Icon lib="fa" name="FaGripLinesVertical" />{' '}
+            {t('DoubleLinesMeanAAACompatibility')}
+          </li>
+          <li>
+            <b className={styles['vertical-line']}>|</b>{' '}
+            {t('SingleLinesMeanAACompatibility')}
+          </li>
+          <li>
+            <Icon
+              lib="cg"
+              name="CgBorderStyleDashed"
+              viewBox="0 0 20 20"
+              style={{ transform: 'rotate(90deg)', fontSize: '1.2em' }}
+            />{' '}
+            {t('DashedLinesMeanUICompatibility')}
+          </li>
+        </ul>
       </div>
 
       <div
@@ -1279,7 +1289,7 @@ export default function ContrastConstellationCanvas({
                 const partnerEdge = getPartnerEdge(node.id)
                 const previewEdge = previewEdgesByNode.get(node.id)
                 const isActive = activeNodeId === node.id
-                const ring = node.luminance > 0.179 ? '#000000' : '#ffffff'
+                const { border } = getNodeRingColors(node.luminance)
                 const visibleBadge =
                   partnerEdge ?? (previewBadges ? previewEdge : null)
 
@@ -1305,7 +1315,7 @@ export default function ContrastConstellationCanvas({
                       height: `${nodeDiameter}px`,
                       ['--orb-border-width' as string]: `${node.luminance > 0.179 ? 4 : 2}px`,
                       ['--orb-color' as string]: node.hex,
-                      ['--orb-ring' as string]: ring,
+                      ['--orb-ring' as string]: border,
                     }}
                     onPointerDown={handlePointerDown(node.id)}
                     onPointerMove={handlePointerMove(node.id)}

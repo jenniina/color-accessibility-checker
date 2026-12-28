@@ -9,7 +9,12 @@ import {
 } from 'react-icons/md'
 import { LuCirclePlus } from 'react-icons/lu'
 import { LiaUndoAltSolid } from 'react-icons/lia'
-import { FaArrowLeft, FaArrowRight, FaSave } from 'react-icons/fa'
+import {
+  FaArrowLeft,
+  FaArrowRight,
+  FaSave,
+  FaGripLinesVertical,
+} from 'react-icons/fa'
 import {
   FaAnglesUp,
   FaAnglesDown,
@@ -33,7 +38,7 @@ import { PiImage, PiDownloadSimple } from 'react-icons/pi'
 import { SiSvgtrace } from 'react-icons/si'
 import { IoMdCheckmarkCircleOutline } from 'react-icons/io'
 import { IoPerson } from 'react-icons/io5'
-import { CgUndo } from 'react-icons/cg'
+import { CgUndo, CgBorderStyleDashed } from 'react-icons/cg'
 import { TiDeleteOutline } from 'react-icons/ti'
 import { ImCancelCircle } from 'react-icons/im'
 import { BsFillMoonStarsFill, BsFillSunFill } from 'react-icons/bs'
@@ -57,6 +62,7 @@ const iconMap: Record<string, React.ComponentType<any>> = {
   CgUndo,
   FaArrowLeft,
   FaArrowRight,
+  FaGripLinesVertical,
   FaSave,
   GoArrowLeft,
   GoArrowRight,
@@ -69,6 +75,7 @@ const iconMap: Record<string, React.ComponentType<any>> = {
   BiHide,
   BiShowAlt,
   BiLogInCircle,
+  CgBorderStyleDashed,
   RiDeleteBin2Line,
   RiMailSendLine,
   RiQuestionLine,

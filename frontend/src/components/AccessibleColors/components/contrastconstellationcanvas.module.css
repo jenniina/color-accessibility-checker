@@ -20,6 +20,20 @@
   margin: 0.3rem 0 0;
 }
 
+.vertical-line {
+  display: inline-block;
+  font-weight: 900;
+  margin: 0 0.3rem;
+  font-size: 1.2em;
+}
+
+.no-list-style {
+  list-style: none;
+}
+.no-list-style li {
+  margin: 0.4rem 0;
+}
+
 .top-controls {
   width: 100%;
   display: flex;
@@ -335,6 +349,7 @@
 
 .background-controls {
   width: 100%;
+  gap: 1rem 2rem;
 }
 
 .range-control {
