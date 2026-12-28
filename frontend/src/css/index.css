@@ -421,7 +421,7 @@ main {
   max-width: calc(var(--widest) - calc(var(--page-padding) * 2));
   z-index: 3;
 }
-.fadeOut .nav-sub {
+.fade-out .nav-sub {
   -webkit-animation: 0.5s fadeOutUp forwards;
   -moz-animation: 0.5s fadeOutUp forwards;
   -o-animation: 0.5s fadeOutUp forwards;
@@ -702,7 +702,7 @@ body .z {
   margin-right: auto;
 }
 
-.fadeIn {
+.fade-in {
   -webkit-animation: 0.5s fadeIn forwards;
   -moz-animation: 0.5s fadeIn forwards;
   -o-animation: 0.5s fadeIn forwards;
@@ -710,7 +710,7 @@ body .z {
   animation: 0.5s fadeIn forwards;
 }
 
-.fadeOut {
+.fade-out {
   -webkit-animation: 0.5s fadeOut forwards;
   -moz-animation: 0.5s fadeOut forwards;
   -o-animation: 0.5s fadeOut forwards;
@@ -1117,6 +1117,16 @@ nav .open.password-reset-container button.forgot-btn {
   top: calc(50% - 0.5em);
   left: calc(50% - var(--width) * 0.5);
   right: unset;
+}
+#root .App .tooltip-wrap > .tooltip.outside.left,
+.tooltip-wrap > .tooltip.outside.left {
+  left: calc(var(--tooltip-offset) * -0.3);
+  right: unset;
+}
+#root .App .tooltip-wrap > .tooltip.outside.right,
+.tooltip-wrap > .tooltip.outside.right {
+  right: calc(var(--tooltip-offset) * -0.3);
+  left: unset;
 }
 .dblock {
   display: block;
