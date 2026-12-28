@@ -230,7 +230,7 @@ const FormLogin = ({
             )}
             <Accordion
               id="login"
-              showButton={true}
+              showButton={false}
               className={`login ${text ?? ''}`}
               wrapperClass={`login-wrap  ${below ? 'child-absolute right' : 'above'}`}
               text={
