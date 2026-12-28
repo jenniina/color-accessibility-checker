@@ -29,7 +29,7 @@ import {
   RiMailSendLine,
   RiQuestionLine,
 } from 'react-icons/ri'
-import { PiDownloadSimpleFill, PiImage } from 'react-icons/pi'
+import { PiImage, PiDownloadSimple } from 'react-icons/pi'
 import { SiSvgtrace } from 'react-icons/si'
 import { IoMdCheckmarkCircleOutline } from 'react-icons/io'
 import { IoPerson } from 'react-icons/io5'
@@ -73,7 +73,7 @@ const iconMap: Record<string, React.ComponentType<any>> = {
   RiMailSendLine,
   RiQuestionLine,
   PiImage,
-  PiDownloadSimpleFill,
+  PiDownloadSimple,
   IoMdCheckmarkCircleOutline,
   IoPerson,
   ImCancelCircle,

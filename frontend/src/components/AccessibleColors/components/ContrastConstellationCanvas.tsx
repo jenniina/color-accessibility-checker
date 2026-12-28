@@ -68,18 +68,18 @@ interface ResizeState {
 
 const THRESHOLDS = [3, 4.5, 7] as const
 const DRAG_THRESHOLD_PX = 4
-const MIN_CANVAS_WIDTH = 320
+const MIN_CANVAS_WIDTH = 140
 const MIN_CANVAS_HEIGHT = 320
 const DEFAULT_CANVAS_SIZE = { width: 760, height: 540 }
 const DEFAULT_LABEL_SCALE = 1
 const DEFAULT_BADGE_SCALE = 1
 const DEFAULT_ORB_SCALE = 1
-const DEFAULT_LINE_THICKNESS = 1
+const DEFAULT_LINE_THICKNESS = 2
 const DEFAULT_PNG_EXPORT_SCALE = 2
 const DEFAULT_BACKGROUND_HUE = 214
 const DEFAULT_BACKGROUND_SATURATION = 0
 const DEFAULT_BACKGROUND_LIGHTNESS_DARK = 22
-const DEFAULT_BACKGROUND_LIGHTNESS_LIGHT = 92
+const DEFAULT_BACKGROUND_LIGHTNESS_LIGHT = 50
 const DEFAULT_NODE_POSITIONS: Record<number, Position> = {}
 
 function clamp(value: number, min: number, max: number) {
@@ -245,6 +245,17 @@ function getParallelLineCoordinates(
       y2: to.y - perpendicularY,
     },
   ]
+}
+
+type ContrastLevel = 'AAA' | 'AA' | 'UI' | null
+
+function getLineColor(level: ContrastLevel, backgroundLightness: number) {
+  const palette =
+    backgroundLightness > 50
+      ? { AAA: '#0C3D00', AA: '#66005E', UI: '#0300BD' }
+      : { AAA: '#78FF57', AA: '#FFDBFC', UI: '#99F1FF' }
+
+  return palette[level ?? 'AA']
 }
 
 export default function ContrastConstellationCanvas({
@@ -882,7 +893,7 @@ export default function ContrastConstellationCanvas({
   )
 
   const buildSvg = useCallback(() => {
-    const background = lightTheme ? '#f6efe6' : '#102b4b'
+    const background = `hsl(${backgroundHue}, ${backgroundSaturation}%, ${backgroundLightness}%)`
     const frame = lightTheme ? '#1a2029' : '#88d2ff'
     const labelColor = lightTheme ? '#1b1d1f' : '#f7f7f8'
     const radius = Math.round(nodeDiameter / 2)
@@ -896,12 +907,7 @@ export default function ContrastConstellationCanvas({
           return ''
         }
 
-        const stroke =
-          edge.level === 'AAA'
-            ? '#f4d06f'
-            : edge.level === 'AA'
-              ? '#9be7ff'
-              : '#f7a3c3'
+        const stroke = getLineColor(edge.level, backgroundLightness)
 
         if (edge.level === 'AAA') {
           const [firstLine, secondLine] = getParallelLineCoordinates(
@@ -959,6 +965,7 @@ export default function ContrastConstellationCanvas({
     canvasSize.height,
     canvasSize.width,
     edges,
+    backgroundLightness,
     labelScale,
     lightTheme,
     nodeDiameter,
@@ -1182,6 +1189,7 @@ export default function ContrastConstellationCanvas({
                   const isHighlighted =
                     activeNodeId != null &&
                     (edge.from === activeNodeId || edge.to === activeNodeId)
+                  const stroke = getLineColor(edge.level, backgroundLightness)
 
                   const className = `${styles.line} ${
                     edge.level === 'AAA'
@@ -1208,7 +1216,7 @@ export default function ContrastConstellationCanvas({
                           x2={firstLine.x2}
                           y2={firstLine.y2}
                           className={className}
-                          style={{ strokeWidth: lineWidths.aaa }}
+                          style={{ stroke, strokeWidth: lineWidths.aaa }}
                         />
                         <line
                           x1={secondLine.x1}
@@ -1216,7 +1224,7 @@ export default function ContrastConstellationCanvas({
                           x2={secondLine.x2}
                           y2={secondLine.y2}
                           className={className}
-                          style={{ strokeWidth: lineWidths.aaa }}
+                          style={{ stroke, strokeWidth: lineWidths.aaa }}
                         />
                       </g>
                     )
@@ -1231,6 +1239,7 @@ export default function ContrastConstellationCanvas({
                       y2={to.y}
                       className={className}
                       style={{
+                        stroke,
                         strokeWidth:
                           edge.level === 'UI' ? lineWidths.ui : lineWidths.aa,
                       }}
@@ -1381,18 +1390,17 @@ export default function ContrastConstellationCanvas({
             />
           </>
         ) : (
-          <span> </span>
+          <span className={styles['copy-group']}> </span>
         )}
       </div>
-
       <div
-        className={styles.controls}
+        className={`${styles.controls} ${canvasSize.width < 610 ? styles['controls-small'] : ''}`}
         style={{
           width: `${canvasSize.width}px`,
         }}
       >
         <div className={styles.thresholds}>
-          <span className={styles['color-label']}>
+          <span className={`${styles['color-label']}`}>
             {t('CurrentThreshold')}: <b> {threshold}:1</b>
           </span>
           {THRESHOLDS.map((value) => (
@@ -1409,7 +1417,7 @@ export default function ContrastConstellationCanvas({
           ))}
         </div>
 
-        <div className={styles['background-controls']}>
+        <div className={`${styles['background-controls']}`}>
           <label className={styles['range-control']}>
             <span>{t('BackgroundLightness')}</span>
             <input
@@ -1473,7 +1481,7 @@ export default function ContrastConstellationCanvas({
               }}
             />
           </label>
-          <label className={styles['range-control']}>
+          <label className={`${styles['range-control']} ${styles['centered']}`}>
             <span>
               {t('PNGExportScale')}: {pngExportScale}x
             </span>
@@ -1493,12 +1501,22 @@ export default function ContrastConstellationCanvas({
 
         <div className={styles.actions}>
           <button type="button" className="gray" onClick={saveAsPNG}>
+            <Icon lib="pi" name="PiImage" style={{ fontSize: '1.4em' }} />
             {t('SavePNG')}
-            <Icon lib="pi" name="PiDownloadSimpleFill" />
+            <Icon
+              lib="pi"
+              name="PiDownloadSimple"
+              style={{ fontSize: '1.4em' }}
+            />
           </button>
           <button type="button" className="gray" onClick={saveAsSVG}>
+            <Icon lib="si" name="SiSvgtrace" style={{ fontSize: '1.4em' }} />
             {t('SaveSVG')}
-            <Icon lib="pi" name="PiDownloadSimpleFill" />
+            <Icon
+              lib="pi"
+              name="PiDownloadSimple"
+              style={{ fontSize: '1.4em' }}
+            />
           </button>
         </div>
       </div>

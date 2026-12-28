@@ -436,8 +436,14 @@
   gap: 0.4em;
   border-radius: 1.5em 3px 3px 1.5em;
 }
-.color-edit-container > .mode-select > div > ul {
-  border-radius: 1em 0 1em 1em;
+.color-edit-container > .color-select.mode-select > div > ul {
+  border-radius: 1em 3px 1em 1em;
+}
+.color-edit-container > .color-select.color-format > div {
+  border-radius: 3px;
+}
+.color-edit-container > .color-select.color-format > div > ul {
+  border-radius: 3px 3px 1em 1em;
 }
 .color-edit-container > .color-select > div,
 #color-container .input-wrap::before,

@@ -50,7 +50,7 @@
 .canvas {
   position: relative;
   margin-inline: auto;
-  border-radius: 1.8rem 1.8rem 6px 6px;
+  border-radius: 1rem 1rem 6px 6px;
   overflow: hidden;
   border: 3px solid hsla(0, 00%, 33%, 0.38);
   box-shadow: 0 16px 40px -24px rgba(7, 15, 28, 0.7);
@@ -240,11 +240,16 @@
   gap: 1rem;
   justify-content: center;
   align-items: center;
-  padding: 1.6rem 1rem 1rem;
+  padding: 1.6rem 0.9em 1rem;
   border: 2px solid var(--color-gray-2);
   border-top-color: var(--color-gray-1);
   border-radius: 1.5rem;
   box-shadow: 0 5px 10px -5px var(--color-gray-4);
+}
+
+.controls.controls-small label > span:first-child {
+  width: 100%;
+  text-align: center;
 }
 
 .copy-group,
@@ -254,19 +259,20 @@
 .actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.75rem;
+  gap: 1.1rem 0.3rem;
   align-items: center;
   justify-content: center;
 }
 .copy-group {
   width: 100%;
+  min-height: 2rem;
 }
 .copy-button,
 .color-label,
 .color-value,
 .threshold-button {
-  min-height: 2rem;
   border-radius: 999px;
+  min-height: 2.2em;
 }
 
 .copy-group .copy-button {
@@ -284,6 +290,10 @@
   justify-content: center;
   background: transparent;
   font-weight: 700;
+}
+
+.controls.controls-small .range-control {
+  width: 100%;
 }
 
 .color-label b {
@@ -311,60 +321,20 @@
 .size-controls {
   width: 100%;
 }
+.size-controls .range-control {
+  width: calc(50% - 0.6rem);
+  display: flex;
+  flex-flow: row wrap;
+  justify-content: center;
+  gap: 0.3rem;
+}
+
+.controls.controls-small .size-controls .range-control {
+  width: 100%;
+}
 
 .background-controls {
   width: 100%;
-}
-
-.background-picker-wrap {
-  display: flex;
-  flex-flow: row wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 0.6rem;
-  width: 100%;
-}
-
-.background-picker-label {
-  text-align: center;
-}
-
-.background-color-input {
-  position: relative;
-  --clamp: clamp(33px, 12vw, 4em);
-  min-width: var(--clamp);
-  width: var(--clamp);
-  max-width: var(--clamp);
-  min-height: var(--clamp);
-  height: var(--clamp);
-  max-height: var(--clamp);
-  outline: 6px solid white;
-  outline-offset: -6px;
-  border-radius: 50%;
-  transition-property: outline-color, outline-width, outline-offset;
-  transition-duration: var(--transition-duration);
-  transition-timing-function: var(--transition-type);
-}
-
-.background-color-input:hover,
-.background-color-input:focus-visible {
-  outline-width: 10px;
-}
-
-.background-color-input::before {
-  content: '';
-  position: absolute;
-  top: 7px;
-  left: 7px;
-  width: calc(100% - 14px);
-  height: calc(100% - 14px);
-  border-radius: 50%;
-  outline: 3px solid black;
-}
-
-.canvas.light ~ .controls .background-color-input,
-.background-color-input.light {
-  outline: 7px solid black;
 }
 
 .range-control {
@@ -372,17 +342,26 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 0.45rem;
+  gap: 0.4rem;
+}
+
+.range-control.centered {
+  justify-content: center;
 }
 
 .range-control input {
-  width: min(180px, 60vw);
+  width: min(150px, 60vw);
+}
+
+.background-controls .range-control input {
+  width: min(calc(150px - 1.5em), calc(60vw - 1.5em));
 }
 
 .actions button {
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
+  border-radius: 999px;
 }
 
 @media (max-width: 640px) {

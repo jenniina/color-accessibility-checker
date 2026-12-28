@@ -1147,7 +1147,7 @@ const AccessibleColors: FC = () => {
                 }}
                 id="color-format"
                 instructions={t('SelectColorFormat')}
-                className={`${styles['color-select']} ${styles['mode-select']}`}
+                className={`${styles['color-select']} ${styles['color-format']}`}
                 hideDelete
                 gray
                 tooltip={true}
