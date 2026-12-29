@@ -345,7 +345,7 @@ export default function ContrastConstellationCanvas({
   )
   const [grayscale, setGrayscale] = useLocalStorage(
     'Jenniina-constellation-grayscale',
-    false
+    true
   )
   const badgePreviewTimeoutRef = useRef<number | null>(null)
   const [previewBadges, setPreviewBadges] = useState(false)

@@ -273,10 +273,20 @@
 .actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 1.1rem 0.3rem;
+  gap: 1.4rem 0.4rem;
   align-items: center;
   justify-content: center;
 }
+
+.actions {
+  margin-top: 0.2rem;
+  gap: 1.4rem 0.8rem;
+}
+
+.thresholds span {
+  flex-flow: row wrap;
+}
+
 .copy-group {
   width: 100%;
   min-height: 2rem;
@@ -328,10 +338,12 @@
 }
 
 .threshold-active {
-  background: var(--color-gray-2);
+  background: var(--color-gray-3);
   pointer-events: none;
 }
-
+.light .threshold-active {
+  background: var(--color-gray-2);
+}
 .size-controls {
   width: 100%;
 }
