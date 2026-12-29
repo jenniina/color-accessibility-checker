@@ -345,7 +345,7 @@ export default function ContrastConstellationCanvas({
   )
   const [grayscale, setGrayscale] = useLocalStorage(
     'Jenniina-constellation-grayscale',
-    false
+    true
   )
   const badgePreviewTimeoutRef = useRef<number | null>(null)
   const [previewBadges, setPreviewBadges] = useState(false)
@@ -1148,11 +1148,13 @@ export default function ContrastConstellationCanvas({
         <p>{t('DragOrbsToMoveThem')}.</p>
         <ul className={styles['no-list-style']}>
           <li>
-            <Icon lib="fa" name="FaGripLinesVertical" />{' '}
+            <Icon lib="fa" name="FaGripLinesVertical" aria-hidden="true" />{' '}
             {t('DoubleLinesMeanAAACompatibility')}
           </li>
           <li>
-            <b className={styles['vertical-line']}>|</b>{' '}
+            <b className={styles['vertical-line']} aria-hidden="true">
+              |
+            </b>{' '}
             {t('SingleLinesMeanAACompatibility')}
           </li>
           <li>
@@ -1161,6 +1163,7 @@ export default function ContrastConstellationCanvas({
               name="CgBorderStyleDashed"
               viewBox="0 0 20 20"
               style={{ transform: 'rotate(90deg)', fontSize: '1.2em' }}
+              aria-hidden="true"
             />{' '}
             {t('DashedLinesMeanUICompatibility')}
           </li>
